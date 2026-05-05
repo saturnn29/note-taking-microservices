@@ -1,0 +1,33 @@
+pipeline {
+    agent any
+    stages {
+        stage('Unit test') {
+                matrix {
+                    agent {
+                        docker {
+                            image 'golang:1.25.9-alpine'
+                        }
+                    }
+                    axes {
+                        axis {
+                            name 'SERVICE'
+                            values 'order', 'product', 'auth'
+                        }
+                    }
+                    environment{
+                        GOCACHE = "${WORKSPACE}/.cache"
+                    }
+                    stages {
+                        stage("Unit test") {
+                            steps {
+                                dir("${SERVICE}") {
+                                    echo "Run unit test for ${SERVICE}"
+                                    sh 'go test ./...'
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+    }
+}

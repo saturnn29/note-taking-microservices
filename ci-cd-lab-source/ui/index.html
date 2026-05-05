@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Microservices UI</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            const [products, setProducts] = useState([]);
+            const [message, setMessage] = useState('');
+
+            useEffect(() => {
+                fetchProducts();
+            }, []);
+
+            const fetchProducts = async () => {
+                try {
+                    const response = await fetch('http://localhost:8081/api/v1/products/');
+                    const data = await response.json();
+                    setProducts(data);
+                } catch (error) {
+                    console.error('Error fetching products:', error);
+                }
+            };
+
+            const placeOrder = async (productId) => {
+                try {
+                    const response = await fetch('http://localhost:8082/api/v1/orders/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ items: [{ product_id: productId, quantity: 1 }] })
+                    });
+                    const result = await response.json();
+                    if (response.ok) {
+                        setMessage(`Order placed successfully! Order ID: ${result.id}`);
+                    } else {
+                        setMessage(`Error: ${result.error}`);
+                    }
+                } catch (error) {
+                    setMessage(`Error connecting to order service: ${error.message}`);
+                }
+            };
+
+            return (
+                <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
+                    <h1 class="text-2xl font-bold mb-6 text-center">Lab Microservices Dashboard</h1>
+                    
+                    {message && (
+                        <div class="mb-4 p-3 bg-blue-100 text-blue-700 rounded text-center">
+                            {message}
+                        </div>
+                    )}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <section>
+                            <h2 class="text-xl font-semibold mb-4 border-b pb-2">Product List</h2>
+                            <ul class="space-y-2">
+                                {products.map(p => (
+                                    <li key={p.id} class="p-3 border rounded flex justify-between items-center bg-gray-50">
+                                        <div>
+                                            <span class="font-bold">{p.name}</span> - ${p.price} 
+                                            <div class="text-xs text-gray-500">Stock: {p.stock}</div>
+                                        </div>
+                                        <button 
+                                            onClick={() => placeOrder(p.id)}
+                                            class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 transition"
+                                        >
+                                            Buy 1
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+
+                        <section>
+                            <h2 class="text-xl font-semibold mb-4 border-b pb-2">Quick Actions</h2>
+                            <div class="space-y-2">
+                                <button onClick={fetchProducts} class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">Refresh Products</button>
+                                <p class="text-sm text-gray-600 italic mt-4 text-center">Note: Ensure services are running on localhost ports 8080, 8081, 8082</p>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

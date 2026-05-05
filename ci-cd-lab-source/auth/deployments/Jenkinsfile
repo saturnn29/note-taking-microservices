@@ -1,0 +1,10 @@
+@Library('jenkins-pipeline-library@main') _
+
+goMicroservicePipeline(
+    serviceName: 'auth',
+    dockerHubUsername: 'duylinh29',
+    credentialsId: 'docker-hub-token',
+    infraRepo: 'git@gitlab.com:nguyendangviet12022004/ci-cd-lab-infrastructure.git',
+    infraCredentialsId: 'infra-ssh-creds',
+    valuesFilePath: 'k8s/lab/values.yaml'
+)

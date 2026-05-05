@@ -1,0 +1,8 @@
+server:
+  port: "8083"
+rabbitmq:
+  url: "amqp://guest:guest@rabbitmq:5672/"
+smtp:
+  host: "mail-dev"
+  port: "1025"
+  from: "no-reply@lab-cicd.com"

@@ -1,0 +1,7 @@
+@Library('jenkins-pipeline-library@main') _
+
+goMicroservicePipeline(
+    serviceName: 'product',
+    dockerHubUsername: 'vietnguyendang',
+    credentialsId: 'dockerhub-cred'
+)

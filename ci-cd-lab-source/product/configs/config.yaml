@@ -1,0 +1,12 @@
+server:
+  port: "8081"
+
+database:
+  host: "localhost"
+  port: "3306"
+  user: "root"
+  password: "password"
+  name: "product_db"
+
+rabbitmq:
+  url: "amqp://guest:guest@localhost:5672/"
